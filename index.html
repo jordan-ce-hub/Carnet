@@ -190,8 +190,14 @@ function lastEntry(exId){
 const fr=d=>String(d).split("-").reverse().join(".");
 
 let end=0, tick=null, ac=null;
-function unlock(){try{const A=window.AudioContext||window.webkitAudioContext;ac=ac||new A();if(ac.state!=="running")ac.resume().catch(()=>{})}catch(e){}}
+function unlock(){try{const A=window.AudioContext||window.webkitAudioContext;if(ac&&ac.state==="closed")ac=null;ac=ac||new A();if(ac.state!=="running")ac.resume().catch(()=>{})}catch(e){}}
 function beep(){
+  unlock();
+  const go=()=>play();
+  if(ac&&ac.state!=="running"){ac.resume().then(go,go);return}
+  go();
+}
+function play(){
   try{[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;
     o.frequency.value=880;g.gain.setValueAtTime(.4,a);g.gain.exponentialRampToValueAtTime(.001,a+.25);
     o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+.26)})}catch(e){}
@@ -244,8 +250,7 @@ function exercise(ex){
   if(ex.note)meta.appendChild(el("span","tag",ex.note));
   box.appendChild(meta);
   const prev=lastEntry(ex.id), old=prev?prev.v[ex.id]:[];
-  const unit=ex.opt==="assist"?" kg d'aide":" kg";
-  box.appendChild(el("p","last",prev?"Dernière fois ("+fr(prev.d)+") : "+old.filter(x=>x&&(x.k||x.r)).map(x=>(x.k?x.k+unit:"sans charge")+" × "+(x.r||"?")).join(" · "):"Pas encore de séance précédente."));
+  box.appendChild(el("p","last",prev?"Dernière fois : "+fr(prev.d):"Pas encore de séance précédente."));
   const head=el("div","row head");
   [ "Série", ex.opt==="assist"?"Assistance (kg)":ex.opt==="poids"?"Lest (kg)":"Charge (kg)", "Répétitions"].forEach(t=>head.appendChild(el("span",null,t)));
   box.appendChild(head);
@@ -373,7 +378,7 @@ $("stop").addEventListener("click",()=>{letSleep();clearInterval(tick);tick=null
 $("date").addEventListener("change",e=>{if(!e.target.value)return;Array.from(dirty).forEach(save);date=e.target.value;render()});
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden)return Array.from(dirty).forEach(save);
-  if(tick){keepAwake();return show()}
+  if(tick){unlock();keepAwake();return show()}
   const d=new Date();
   if(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())!==today)location.reload();
 });

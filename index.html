@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Carnet de musculation</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
   color-scheme:dark; --bg:#121518; --card:#1b2025; --ink:#eef1f3; --soft:#a3adb6; --line:#323a42;
   --field:#12161a; --good:#8ddbb0; --good-bg:#163326;
 }
-*{box-sizing:border-box;touch-action:manipulation}
+*{box-sizing:border-box;touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--body)}
 main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(185px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 h1{font:700 32px/1.05 var(--display);margin:0}
@@ -116,6 +116,7 @@ input:disabled{opacity:.5}
 <script>
 (function(){
 "use strict";
+["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 // exercice : [id, nom, séries, min, max, repos, réglage, option]
 const E=(id,name,sets,min,max,rest,set,opt)=>({id,name,sets,min,max,rest,set:set||"",opt:opt||""});
 const abs=()=>({title:"Superset abdos",items:[

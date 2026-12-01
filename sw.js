@@ -1,4 +1,4 @@
-const CACHE="carnet-1d493c5d75";
+const CACHE="carnet-f92b6b98e3";
 const FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting()));

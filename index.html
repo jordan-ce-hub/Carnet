@@ -32,7 +32,7 @@
   color-scheme:dark; --bg:#121518; --card:#1b2025; --ink:#eef1f3; --soft:#a3adb6; --line:#323a42;
   --field:#12161a; --good:#8ddbb0; --good-bg:#163326;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--body)}
 main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(185px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 h1{font:700 32px/1.05 var(--display);margin:0}
@@ -129,7 +129,7 @@ const S={
   Object.assign(E("fly","Pec fly",3,10,15,"1 min 30"),{note:"Debout contre siège"}),
   E("latpoulie","Élévations latérales poulie",4,10,15,"1 min 30","7"),
   E("oiseau","Oiseau",3,10,15,"1 min 30","poulie 15 / banc 4"),
-  E("overhead","Extension triceps overhead poulie",3,10,15,"1 min 30"),
+  E("overhead","Extension triceps overhead poulie (poignée, uni)",3,10,15,"1 min 30","11"),
   E("corde","Extension triceps poulie (corde)",3,10,15,"1 min 30"),
   abs()]},
  j1:{label:"Jambes 1",warm:"Étirements fessiers, ischios, psoas, hanches et mobilité active de cheville",items:[
@@ -380,7 +380,10 @@ window.addEventListener("pagehide",()=>Array.from(dirty).forEach(save));
 $("black").addEventListener("click",()=>{lastTap=0;if(tick)keepAwake();mirror();$("night").hidden=false});
 $("night").addEventListener("click",()=>{
   const t=Date.now();
-  if(t-lastTap<600)$("night").hidden=true;
+  if(t-lastTap<600){
+    $("night").hidden=true;
+    if($("timer").classList.contains("done"))$("stop").click();
+  }
   lastTap=t;
 });
 $("export").addEventListener("click",exportData);

@@ -202,11 +202,22 @@ function beep(){
 function revive(e){
   if(e&&e.target&&e.target.closest&&e.target.closest("#stop")){missed=false;return}
   if(!tick&&!missed)return;
-  unlock();
-  if(ac&&ac.state==="running"){if(missed){missed=false;play()}return}
-  try{ac.resume().then(()=>{if(ac.state==="running"&&missed){missed=false;play()}}).catch(()=>{})}catch(e){}
+  try{
+    if(!ac||ac.state==="closed"){unlock()}
+    else if(ac.state!=="running"){
+      // contexte resté bloqué : on en recrée un neuf, dans le geste de l'utilisateur
+      try{ac.close()}catch(x){}
+      ac=null;unlock();
+    }
+    // note silencieuse : sur iOS, c'est elle qui débloque vraiment le son
+    const b=ac.createBuffer(1,1,22050),n=ac.createBufferSource();
+    n.buffer=b;n.connect(ac.destination);n.start(0);
+    const go=()=>{if(ac.state==="running"&&missed){missed=false;play()}};
+    if(ac.state==="running")go();else ac.resume().then(go).catch(()=>{});
+  }catch(x){}
 }
-["touchstart","pointerdown","click"].forEach(n=>document.addEventListener(n,revive,{capture:true,passive:true}));
+// iOS ne débloque le son qu'à la FIN d'un toucher (touchend / click), pas au début
+["touchend","click"].forEach(n=>document.addEventListener(n,revive,{capture:true,passive:true}));
 function play(){
   try{[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;
     o.frequency.value=880;g.gain.setValueAtTime(.4,a);g.gain.exponentialRampToValueAtTime(.001,a+.25);

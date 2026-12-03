@@ -146,8 +146,7 @@ const S={
   E("pullover","Pull-over debout poulie haute (corde)",2,10,15,"1 min 30"),
   E("curlinc","Curls haltères assis sur banc incliné",3,8,12,"1 min 30","5"),
   E("marteau","Curls marteau haltères assis",3,8,12,"1 min 30"),
-  abs(),
-  E("avantbras","Renfo avant-bras haltères",2,15,15,"libre","","fixe")]},
+  abs()]},
  upper:{label:"Upper",warm:upperWarm,items:[
   E("devep","Développé épaules haltères, prise neutre",3,8,12,"2 min"),
   E("lathalt","Élévations latérales haltères",3,10,15,"1 min 30"),
@@ -191,12 +190,23 @@ const fr=d=>String(d).split("-").reverse().join(".");
 
 let end=0, tick=null, ac=null;
 function unlock(){try{const A=window.AudioContext||window.webkitAudioContext;if(ac&&ac.state==="closed")ac=null;ac=ac||new A();if(ac.state!=="running")ac.resume().catch(()=>{})}catch(e){}}
+let missed=false;
 function beep(){
   unlock();
-  const go=()=>play();
-  if(ac&&ac.state!=="running"){ac.resume().then(go,go);return}
-  go();
+  if(ac&&ac.state==="running"){play();return}
+  missed=true;
+  try{ac.resume().then(()=>{if(ac.state==="running"&&missed){missed=false;play()}}).catch(()=>{})}catch(e){}
 }
+// iOS bloque le son après un passage en arrière-plan : le premier toucher le débloque,
+// et le bip manqué sonne alors aussitôt
+function revive(e){
+  if(e&&e.target&&e.target.closest&&e.target.closest("#stop")){missed=false;return}
+  if(!tick&&!missed)return;
+  unlock();
+  if(ac&&ac.state==="running"){if(missed){missed=false;play()}return}
+  try{ac.resume().then(()=>{if(ac.state==="running"&&missed){missed=false;play()}}).catch(()=>{})}catch(e){}
+}
+["touchstart","pointerdown","click"].forEach(n=>document.addEventListener(n,revive,{capture:true,passive:true}));
 function play(){
   try{[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;
     o.frequency.value=880;g.gain.setValueAtTime(.4,a);g.gain.exponentialRampToValueAtTime(.001,a+.25);
@@ -231,7 +241,7 @@ function show(){
   $("stop").textContent="Fermer";$("less").disabled=true;beep();mirror();clearTimeout(sleepTimer);sleepTimer=setTimeout(letSleep,60000);
 }
 function run(ms){
-  unlock();keepAwake();end=Date.now()+ms;clearInterval(tick);
+  missed=false;unlock();keepAwake();end=Date.now()+ms;clearInterval(tick);
   $("timer").hidden=false;$("timer").classList.remove("done");$("say").textContent="";$("stop").textContent="Arrêter";$("less").disabled=false;
   tick=setInterval(show,250);show();
 }
